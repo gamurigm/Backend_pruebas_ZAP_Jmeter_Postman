@@ -1,0 +1,213 @@
+% ============================================================================
+\section{PARTE 2: Realizar Pruebas con POSTMAN}
+% ============================================================================
+
+\subsection{Paso 1: Preparación}
+
+\subsubsection{a. Creación de la colección}
+
+Se creó la colección \textbf{API Biblioteca} en Postman con la siguiente estructura:
+
+\begin{itemize}
+    \item \textbf{Auth}
+    \begin{itemize}
+        \item Registro de usuario
+        \item Login de usuario
+    \end{itemize}
+    \item \textbf{Reservas}
+    \begin{itemize}
+        \item Consultar disponibilidad
+        \item Crear reserva
+        \item Obtener reservas
+        \item Actualizar reserva
+        \item Cancelar reserva
+    \end{itemize}
+    \item \textbf{Pruebas de Seguridad}
+    \begin{itemize}
+        \item Acceso sin token
+        \item Token inválido
+        \item Borrar reserva de otro usuario
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{b. Requests creados}
+
+\textbf{Registro de usuario:}
+\begin{lstlisting}[caption=Body - Registro]
+{
+    "username": "testuser",
+    "email": "test@example.com",
+    "password": "password123"
+}
+\end{lstlisting}
+
+\textbf{Login de usuario:}
+\begin{lstlisting}[caption=Body - Login]
+{
+    "email": "test@example.com",
+    "password": "password123"
+}
+\end{lstlisting}
+
+\textbf{Crear reserva:}
+\begin{lstlisting}[caption=Body - Crear Reserva]
+{
+    "room": "Sala 1",
+    "date": "2024-10-21",
+    "startTime": "10:00 AM",
+    "endTime": "12:00 PM",
+    "purpose": "Estudio grupal"
+}
+\end{lstlisting}
+
+% Espacio para capturas
+\vspace{0.5cm}
+\textbf{[INSERTAR CAPTURA: Colección en Postman]}
+\vspace{0.5cm}
+
+% ============================================================================
+\subsection{Paso 2: Prueba de Regresión}
+% ============================================================================
+
+\subsubsection{a. Ejecución con datos base}
+
+Se ejecutaron todos los endpoints con el conjunto de datos base. Los resultados fueron:
+
+\begin{longtable}{|p{4cm}|p{3cm}|p{4cm}|}
+\hline
+\textbf{Endpoint} & \textbf{Resultado} & \textbf{Observación} \\
+\hline
+POST /api/auth/register & 200 OK & Usuario creado \\
+\hline
+POST /api/auth/login & 200 OK & Token recibido \\
+\hline
+POST /api/reservas & 200 OK & Reserva creada \\
+\hline
+GET /api/reservas & 200 OK & Lista obtenida \\
+\hline
+DELETE /api/reservas/:id & 200 OK & Reserva eliminada \\
+\hline
+\end{longtable}
+
+\textbf{[INSERTAR CAPTURA: Ejecución exitosa de endpoints base]}
+
+\subsubsection{b. Cambio realizado en la API}
+
+Se añadió un nuevo campo obligatorio \texttt{purpose} al modelo de Reserva:
+
+\begin{lstlisting}[caption=Campo añadido en Reservation.js]
+// src/models/Reservation.js
+purpose: {
+    type: String,
+    required: true // Nuevo campo obligatorio
+}
+\end{lstlisting}
+
+Este cambio simula una actualización de requisitos donde ahora es obligatorio especificar el propósito de la reserva.
+
+\subsubsection{c. Re-ejecución de tests}
+
+Al re-ejecutar los tests anteriores \textbf{sin} el campo \texttt{purpose}:
+
+\begin{longtable}{|p{4cm}|p{3cm}|p{4cm}|}
+\hline
+\textbf{Endpoint} & \textbf{Resultado} & \textbf{Observación} \\
+\hline
+POST /api/auth/register & 200 OK & Sin cambios \\
+\hline
+POST /api/auth/login & 200 OK & Sin cambios \\
+\hline
+POST /api/reservas & \textcolor{red}{\textbf{500 Error}} & Falta campo purpose \\
+\hline
+\end{longtable}
+
+\textbf{Conclusión:} La prueba de regresión detectó correctamente que el cambio en la API rompe la compatibilidad con las peticiones anteriores. Esto demuestra la importancia de mantener los tests actualizados.
+
+\textbf{[INSERTAR CAPTURA: Error de regresión en Postman]}
+
+
+% ============================================================================
+\subsection{Paso 3: Prueba de Seguridad Básica}
+% ============================================================================
+
+Se desarrolló un script automatizado (\texttt{tests/security\_tests.js}) para ejecutar las pruebas de seguridad y optimizar el control de resultados.
+
+\subsubsection{a. Acceso a /api/reservas sin token}
+
+\textbf{Objetivo:} Verificar que el sistema rechaza peticiones sin autenticación.
+
+\begin{lstlisting}[caption=Codigo de prueba - Sin Token]
+// Intentar acceder sin header x-auth-token
+const response = await axios.get(`${API_URL}/reservas`);
+// Esperado: HTTP 401
+\end{lstlisting}
+
+\textbf{Resultado obtenido:}
+\begin{itemize}
+    \item \textbf{Código HTTP:} 401
+    \item \textbf{Mensaje:} "No hay token, autorización denegada"
+    \item \textbf{Estado:} \textcolor{green}{\textbf{PASS}}
+\end{itemize}
+
+\subsubsection{b. Uso de token inválido}
+
+\textbf{Objetivo:} Verificar que el sistema rechaza tokens malformados.
+
+\begin{lstlisting}[caption=Codigo de prueba - Token Invalido]
+// Enviar token falso
+const response = await axios.get(`${API_URL}/reservas`, {
+    headers: { 'x-auth-token': 'token_invalido_12345' }
+});
+// Esperado: HTTP 401
+\end{lstlisting}
+
+\textbf{Resultado obtenido:}
+\begin{itemize}
+    \item \textbf{Código HTTP:} 401
+    \item \textbf{Mensaje:} "Token no es válido"
+    \item \textbf{Estado:} \textcolor{green}{\textbf{PASS}}
+\end{itemize}
+
+\subsubsection{c. Borrar reserva de otro usuario}
+
+\textbf{Objetivo:} Verificar que un usuario no puede eliminar reservas de otros.
+
+\begin{lstlisting}[caption=Codigo de prueba - Autorizacion]
+// Usuario B intenta borrar reserva de Usuario A
+const response = await axios.delete(
+    `${API_URL}/reservas/${reservaDeOtroUsuario}`,
+    { headers: { 'x-auth-token': tokenUsuarioB } }
+);
+// Esperado: HTTP 401
+\end{lstlisting}
+
+\textbf{Resultado obtenido:}
+\begin{itemize}
+    \item \textbf{Código HTTP:} 401
+    \item \textbf{Mensaje:} "No autorizado para eliminar esta reserva"
+    \item \textbf{Estado:} \textcolor{green}{\textbf{PASS}}
+\end{itemize}
+
+\subsubsection{Resumen de Resultados}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img/paso3-cap1.png}
+    \caption{Ejecución del script de pruebas de seguridad - Todas las pruebas pasaron}
+    \label{fig:security-tests}
+\end{figure}
+
+\begin{longtable}{|p{5cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Prueba} & \textbf{Resultado Esperado} & \textbf{Estado} \\
+\hline
+a. Acceso sin token & HTTP 401 & \textcolor{green}{\textbf{PASS}} \\
+\hline
+b. Token inválido & HTTP 401 & \textcolor{green}{\textbf{PASS}} \\
+\hline
+c. Borrar reserva ajena & HTTP 401 & \textcolor{green}{\textbf{PASS}} \\
+\hline
+\end{longtable}
+
+\textbf{Conclusión:} El sistema implementa correctamente los controles de seguridad básicos, rechazando todos los intentos de acceso no autorizado con códigos HTTP 401 y mensajes descriptivos.
+

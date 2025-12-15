@@ -1,0 +1,101 @@
+% ============================================================================
+\section{PARTE 3: Script de Pruebas de Estrés con JMeter}
+% ============================================================================
+
+% ============================================================================
+\subsection{Paso 1: Requisitos}
+% ============================================================================
+
+\subsubsection{a. Configuración del Plan de Pruebas (JMX)}
+
+Se creó el archivo \texttt{tests/prueba\_estres.jmx} con la siguiente configuración:
+
+\begin{itemize}
+    \item \textbf{Thread Group Name}: Grupo de Usuarios (100)
+    \item \textbf{Number of Threads (Users)}: 100
+    \item \textbf{Ramp-Up Period}: 1 segundo
+    \item \textbf{Loop Count}: 1
+\end{itemize}
+
+\subsubsection{b. Configuración de Peticiones HTTP}
+
+\textbf{1. Login (Obtención de Token)}
+
+\begin{lstlisting}[caption=Configuración HTTP Request - Login]
+Method: POST
+Path: /api/auth/login
+Body: {
+    "email": "test@example.com",
+    "password": "password123"
+}
+\end{lstlisting}
+
+\textbf{Extractor de Token (JSON Extractor):}
+\begin{itemize}
+    \item \textbf{Variable Name}: \texttt{token}
+    \item \textbf{JSON Path expressions}: \texttt{\$.token}
+\end{itemize}
+
+\textbf{2. Crear Reserva (Uso de Token)}
+
+\begin{lstlisting}[caption=Configuración HTTP Request - Crear Reserva]
+Method: POST
+Path: /api/reservas
+Header: x-auth-token: ${token}
+Body: {
+    "room": "Sala 1",
+    "date": "2024-10-21",
+    "startTime": "10:00 AM",
+    "endTime": "12:00 PM",
+    "purpose": "Load Test JMeter"
+}
+\end{lstlisting}
+
+\subsubsection{c. Listeners Configurados}
+
+Para el análisis de resultados se agregaron los siguientes listeners:
+
+\begin{enumerate}
+    \item \textbf{View Results Tree}: Para verificar el detalle de cada petición y respuesta.
+    \item \textbf{Aggregate Report}: Para obtener estadísticas detalladas y agregadas de la carga.
+    \item \textbf{Summary Report}: Para obtener métricas resumidas y porcentaje de error.
+\end{enumerate}
+
+% ============================================================================
+\subsection{Paso 2: Ejecutar las pruebas}
+% ============================================================================
+
+Se ejecutó la prueba de carga utilizando el modo CLI (Línea de Comandos) de JMeter para evitar sobrecarga en la GUI.
+
+\textbf{Comando ejecutado:}
+\begin{lstlisting}[language=bash, caption=Comando CLI JMeter]
+jmeter -n -t tests/prueba_estres.jmx -l tests/resultados.jtl -e -o tests/reporte_dashboard
+\end{lstlisting}
+
+\subsubsection{Resultados de la Ejecución (100 Usuarios)}
+
+Según el reporte generado (\texttt{result.jtl}), se obtuvieron los siguientes resultados:
+
+\begin{itemize}
+    \item \textbf{Total de Muestras:} 200 (100 Logins + 100 Reservas)
+    \item \textbf{Tasa de Error:} 0.00\% (Todas las peticiones exitosas)
+    \item \textbf{Tiempo Promedio de Respuesta:} 3949 ms
+    \item \textbf{Tiempo Mínimo:} 74 ms
+    \item \textbf{Tiempo Máximo:} 8365 ms
+    \item \textbf{Throughput:} 21.9 peticiones/segundo
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    % Placeholder para cuando el usuario tome la captura del dashboard o GUI si lo desea
+    \textbf{[INSERTAR CAPTURA OPCIONAL DEL DASHBOARD DE JMETER]}
+    \caption{Resumen de ejecución en JMeter (Simulado/CLI)}
+\end{figure}
+
+\subsubsection{Análisis de Resultados}
+
+\begin{enumerate}
+    \item \textbf{Estabilidad:} El sistema soportó la carga de 100 usuarios concurrentes sin errores (0\% de fallos), lo que indica una buena estabilidad inicial.
+    \item \textbf{Rendimiento:} El tiempo promedio de respuesta (~3.9s) es alto para una API local. Esto puede deberse a la concurrencia en la base de datos o al cuello de botella en el servidor Node.js (single-threaded) procesando las peticiones de login (bcrypt es costoso computacionalmente).
+    \item \textbf{Escalabilidad:} Se recomienda realizar pruebas con 200 y 500 usuarios para determinar el punto de quiebre del sistema.
+\end{enumerate}

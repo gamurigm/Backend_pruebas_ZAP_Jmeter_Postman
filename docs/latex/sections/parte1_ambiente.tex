@@ -1,0 +1,75 @@
+% ============================================================================
+\section{PARTE 1: Establecer el Ambiente de Desarrollo}
+% ============================================================================
+
+\subsection{Paso 1: Ejecutar el backend}
+
+Se implementó el backend completo de la aplicación de Gestión de Reservas de Biblioteca utilizando Node.js, Express y MongoDB.
+
+\subsubsection{a. Ejecución del servidor}
+
+\begin{lstlisting}[language=bash, caption=Comando para ejecutar el backend]
+node server.js
+\end{lstlisting}
+
+\textbf{Salida esperada:}
+\begin{lstlisting}
+Servidor iniciado en el puerto 3000
+MongoDB Conectado
+\end{lstlisting}
+
+\subsubsection{b. Estructura de la API}
+
+El backend implementado contiene los siguientes endpoints:
+
+\begin{longtable}{|p{5cm}|p{2cm}|p{5cm}|}
+\hline
+\textbf{Endpoint} & \textbf{Método} & \textbf{Descripción} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Endpoint} & \textbf{Método} & \textbf{Descripción} \\
+\hline
+\endhead
+/api/auth/register & POST & Registrar nuevo usuario \\
+\hline
+/api/auth/login & POST & Autenticar usuario \\
+\hline
+/api/reservas & GET & Obtener reservas del usuario \\
+\hline
+/api/reservas/disponibilidad & GET & Consultar disponibilidad \\
+\hline
+/api/reservas & POST & Crear reserva \\
+\hline
+/api/reservas/:id & PUT & Actualizar reserva \\
+\hline
+/api/reservas/:id & DELETE & Cancelar reserva \\
+\hline
+\end{longtable}
+
+\subsubsection{Estructura del Proyecto}
+
+\begin{lstlisting}[language=bash, caption=Estructura de directorios]
+l2/
+|-- server.js
+|-- .env
+|-- src/
+|   |-- config/db.js
+|   |-- models/
+|   |   |-- User.js
+|   |   |-- Reservation.js
+|   |-- routes/
+|   |   |-- auth.js
+|   |   |-- reservations.js
+|   |-- middleware/auth.js
+|-- tests/
+|-- docs/
+\end{lstlisting}
+
+% Captura de pantalla del servidor ejecutándose
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img/paso1a.png}
+    \caption{Ejecución del servidor backend - node server.js}
+    \label{fig:paso1a}
+\end{figure}

@@ -1,0 +1,122 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+
+% ============================================================================
+% CONFIGURACIÓN DE LISTINGS - TEMA OSCURO MODERNO
+% ============================================================================
+
+% Colores vibrantes para el código
+\definecolor{codebg}{HTML}{1E1E2E}        % Fondo oscuro elegante (Catppuccin)
+\definecolor{codeframe}{HTML}{89B4FA}     % Marco azul brillante
+\definecolor{codecomment}{HTML}{6C7086}   % Comentarios gris suave
+\definecolor{codekeyword}{HTML}{CBA6F7}   % Keywords morado vibrante
+\definecolor{codestring}{HTML}{A6E3A1}    % Strings verde menta
+\definecolor{codenumber}{HTML}{FAB387}    % Números naranja
+\definecolor{codefunction}{HTML}{89DCEB}  % Funciones cyan
+\definecolor{codeoperator}{HTML}{F38BA8}  % Operadores rosa
+\definecolor{codetext}{HTML}{CDD6F4}      % Texto principal claro
+\definecolor{codelinenr}{HTML}{585B70}    % Números de línea
+
+% Estilo moderno para código
+\lstdefinestyle{moderncode}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small\color{codetext},
+    commentstyle=\itshape\color{codecomment},
+    keywordstyle=\bfseries\color{codekeyword},
+    stringstyle=\color{codestring},
+    numberstyle=\tiny\color{codelinenr},
+    % Diseño del frame
+    frame=single,
+    framesep=8pt,
+    rulecolor=\color{codeframe},
+    framerule=1.5pt,
+    % Espaciado y formato
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=12pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    xleftmargin=20pt,
+    % Palabras clave adicionales
+    morekeywords={const, let, var, async, await, function, return, if, else, try, catch, new, require, module, exports},
+    % Identificadores especiales
+    emph={axios, Reservation, User, mongoose, express, router, jwt, bcrypt},
+    emphstyle=\color{codefunction},
+    % Números
+    literate=*{0}{{{\color{codenumber}0}}}1
+              {1}{{{\color{codenumber}1}}}1
+              {2}{{{\color{codenumber}2}}}1
+              {3}{{{\color{codenumber}3}}}1
+              {4}{{{\color{codenumber}4}}}1
+              {5}{{{\color{codenumber}5}}}1
+              {6}{{{\color{codenumber}6}}}1
+              {7}{{{\color{codenumber}7}}}1
+              {8}{{{\color{codenumber}8}}}1
+              {9}{{{\color{codenumber}9}}}1
+}
+\lstset{style=moderncode}
+
+% Encabezado y pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Pruebas de Software - Práctica N° 4}
+\lhead{ESPE - Ingeniería de Software}
+\rfoot{Página \thepage}
+
+\title{
+    \textbf{UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE} \\
+    \vspace{0.5cm}
+    Departamento de Ciencias de la Computación \\
+    Carrera de Ingeniería de Software \\
+    \vspace{1cm}
+    \Large \textbf{Práctica de Laboratorio N° 4} \\
+    \vspace{0.5cm}
+    \large Aplicación de Pruebas del Sistema \\
+    \vspace{0.5cm}
+    \textbf{Sistema de Gestión de Reservas de Biblioteca}
+}
+\author{
+    Estudiante: [Tu Nombre] \\
+    NRC: 22431 \\
+    Docente: Ing. Enrique Calvopiña, Mtr.
+}
+\date{Diciembre 2024}
+
+\begin{document}
+
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+% SECCIONES DEL INFORME
+% ============================================================================
+
+\input{sections/parte1_ambiente}
+\input{sections/parte2_postman}
+\input{sections/parte3_jmeter}
+\input{sections/parte4_owasp}
+\input{sections/preguntas}
+\input{sections/resultados}
+\input{sections/conclusiones}
+
+\end{document}

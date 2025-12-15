@@ -1,0 +1,40 @@
+# Dependencias NodeJS
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Variables de entorno
+.env
+
+# Archivos de Sistema Operativo
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Herramientas descargadas
+tools/
+
+# Resultados de Pruebas (JMeter)
+tests/*.jtl
+tests/reporte_dashboard*/
+tests/reporte_dashboard_*/
+
+# Archivos temporales de LaTeX
+docs/latex/*.aux
+docs/latex/*.fdb_latexmk
+docs/latex/*.fls
+docs/latex/*.log
+docs/latex/*.out
+docs/latex/*.synctex.gz
+docs/latex/*.toc
+docs/latex/*.xdv
+
+# IDEs
+.vscode/
+.idea/
+
+data/

@@ -1,0 +1,72 @@
+% ============================================================================
+\section{Sección de Preguntas/Actividades}
+% ============================================================================
+
+\subsection{Pruebas de Regresión con Cambios Solicitados}
+
+Se implementaron las siguientes modificaciones solicitadas y se verificó su funcionamiento:
+
+% ============================================================================
+\subsubsection{a. Cambio Solicitado 1: Formato de 12 horas con AM/PM}
+% ============================================================================
+
+\textbf{Requerimiento:} La API debe aceptar solo el formato de 12 horas con AM/PM (ej. "03:30 PM"). Las reservas enviadas en formato de 24 horas deben ser rechazadas con código 400.
+
+\textbf{Implementación:}
+
+\begin{lstlisting}[caption=Validacion de formato de hora]
+// Helper to validate time format (12h AM/PM)
+const isValidTimeFormat = (time) => {
+    const regex = /^(0[1-9]|1[0-2]):[0-5][0-9] (AM|PM)$/;
+    return regex.test(time);
+};
+
+// En el endpoint POST /api/reservas
+if (!isValidTimeFormat(startTime) || !isValidTimeFormat(endTime)) {
+    return res.status(400).json({ 
+        msg: 'Formato de hora invalido. Debe ser HH:mm AM/PM (ej. 03:30 PM).' 
+    });
+}
+\end{lstlisting}
+
+\textbf{Prueba realizada:}
+
+\begin{itemize}
+    \item \textbf{Entrada válida:} \texttt{"startTime": "10:00 AM"} $\rightarrow$ HTTP 200 OK
+    \item \textbf{Entrada inválida:} \texttt{"startTime": "14:00"} $\rightarrow$ HTTP 400 Bad Request
+\end{itemize}
+
+% Espacio para captura
+\vspace{0.5cm}
+\textbf{[INSERTAR CAPTURA: Rechazo de formato 24h en Postman]}
+\vspace{0.5cm}
+
+% ============================================================================
+\subsubsection{b. Cambio Solicitado 2: Restricción de Domingos}
+% ============================================================================
+
+\textbf{Requerimiento:} No se permitirán reservas los días domingos. Cualquier intento debe responder con error 400 y mensaje: "No se permiten reservas los domingos".
+
+\textbf{Implementación:}
+
+\begin{lstlisting}[caption=Validacion de domingos]
+// Validacion de restriccion de domingos
+const reservationDate = new Date(date + 'T00:00:00');
+if (reservationDate.getDay() === 0) { // 0 = Domingo
+    return res.status(400).json({ 
+        msg: 'No se permiten reservas los domingos' 
+    });
+}
+\end{lstlisting}
+
+\textbf{Prueba realizada:}
+
+\begin{itemize}
+    \item \textbf{Fecha válida (Lunes):} \texttt{"date": "2024-10-21"} $\rightarrow$ HTTP 200 OK
+    \item \textbf{Fecha inválida (Domingo):} \texttt{"date": "2024-10-20"} $\rightarrow$ HTTP 400 Bad Request
+\end{itemize}
+
+% Espacio para captura
+\vspace{0.5cm}
+\textbf{[INSERTAR CAPTURA: Rechazo de domingo en Postman]}
+\vspace{0.5cm}
